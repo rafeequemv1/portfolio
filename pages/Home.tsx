@@ -4,7 +4,7 @@ import { supabase } from '../supabase/client';
 import HomeLeadModal, { type HomeLeadModalMode } from '../components/HomeLeadModal';
 import HomeNewsSection from '../components/HomeNewsSection';
 import { Brand, JournalCover, NewsItem, View } from '../types';
-import { ROUTES } from '../utils/routes';
+import { ROUTES, workshopDetailHref } from '../utils/routes';
 import { SEO_SITE_ORIGIN } from '../utils/seo';
 import { figureImageDisplayUrl } from '../utils/figureImageUrl';
 import { mapNewsItemRow } from '../utils/newsItemMapper';
@@ -262,6 +262,23 @@ const Home: React.FC<HomeProps> = ({ navigate }) => {
         <p className="max-w-md text-xs leading-relaxed text-[#37352f]/55">
           Covers, figures, lab sites, or workshops—pick a focus (optional), send a short note, and get a personal reply.
         </p>
+      </section>
+
+      <section className="mb-10 w-full max-w-xl px-2 text-center sm:mb-12" aria-label="Upcoming Blender workshop">
+        <a
+          href={workshopDetailHref('blender-workshop')}
+          onClick={(e) => {
+            if (navigate) {
+              e.preventDefault();
+              navigate(e, 'workshop-detail', workshopDetailHref('blender-workshop'));
+            }
+          }}
+          className="inline-flex w-full flex-col items-center gap-1 rounded-xl border border-[#37352f]/12 bg-white/80 px-5 py-4 text-[#37352f] shadow-sm transition-colors hover:border-[#37352f]/25 hover:bg-white sm:px-6"
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#37352f]/45">Upcoming workshop</span>
+          <span className="font-serif text-lg leading-snug sm:text-xl">Blender workshop</span>
+          <span className="text-xs text-[#37352f]/55">Learn 3D illustration for science communication · Oct 22–24, 2026</span>
+        </a>
       </section>
 
       {covers.length > 0 && (

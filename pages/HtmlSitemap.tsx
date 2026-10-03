@@ -1,6 +1,6 @@
 import React from 'react';
 import type { View } from '../types';
-import { FOOTER_ESSENTIAL_TRUST, FOOTER_SEO_NAV, ROUTES } from '../utils/routes';
+import { FOOTER_ESSENTIAL_TRUST, FOOTER_SEO_NAV, ROUTES, workshopDetailHref } from '../utils/routes';
 import { SEO_SITE_ORIGIN } from '../utils/seo';
 
 interface HtmlSitemapProps {
@@ -45,6 +45,17 @@ const HtmlSitemap: React.FC<HtmlSitemapProps> = ({ navigate }) => {
       <section>
         <h2 className="mb-3 font-serif text-xl text-[#37352f]">All public sections</h2>
         <ul className="list-none space-y-2 pl-0 text-sm text-[#37352f]/85">{FOOTER_SEO_NAV.map((x) => renderLink(x.label, x.path, x.view))}</ul>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="mb-3 font-serif text-xl text-[#37352f]">Featured workshops</h2>
+        <ul className="list-none space-y-2 pl-0 text-sm text-[#37352f]/85">
+          {renderLink(
+            'Learn 3D illustration for science communication using Blender',
+            workshopDetailHref('blender-workshop'),
+            'workshop-detail'
+          )}
+        </ul>
       </section>
 
       <section className="mt-10 rounded-lg border border-[#37352f]/10 bg-[#fcfaf8] p-4 text-xs text-[#37352f]/60">

@@ -48,6 +48,31 @@ export function buildBlogPostingJsonLd(post) {
 export function buildWorkshopJsonLd(w) {
   const pageUrl = `${SITE_ORIGIN}${w.path}`;
   const plainDesc = (w.description || w.title || '').replace(/\s+/g, ' ').trim();
+  const offerUrl = (w.registration_link || pageUrl).trim();
+  const availability =
+    w.status === 'Upcoming' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut';
+  const mode = w.mode || 'Offline';
+  const organizerName = (w.host || w.institute || '').trim();
+  const instructorName = (w.instructor || 'Rafeeque Mavoor').trim();
+
+  let offers;
+  if (Array.isArray(w.price_offers) && w.price_offers.length > 0) {
+    offers = w.price_offers.map((o) => ({
+      '@type': 'Offer',
+      price: o.amount,
+      priceCurrency: o.currency,
+      availability,
+      url: offerUrl,
+    }));
+  } else {
+    offers = {
+      '@type': 'Offer',
+      availability,
+      url: offerUrl,
+      ...(w.price ? { description: w.price } : {}),
+    };
+  }
+
   return [
     {
       '@context': 'https://schema.org',
@@ -55,19 +80,28 @@ export function buildWorkshopJsonLd(w) {
       name: w.title,
       description: plainDesc,
       startDate: w.date,
-      endDate: w.date,
-      eventAttendanceMode: eventAttendance(w.mode || 'Offline'),
-      location: {
-        '@type': 'Place',
-        name: w.location || w.institute || 'See workshop details',
-      },
-      organizer: {
+      endDate: w.end_date || w.date,
+      eventAttendanceMode: eventAttendance(mode),
+      location:
+        mode === 'Online'
+          ? { '@type': 'VirtualLocation', url: offerUrl, name: w.location || 'Online' }
+          : { '@type': 'Place', name: w.location || w.institute || 'See workshop details' },
+      organizer: organizerName
+        ? { '@type': 'Organization', name: organizerName }
+        : { '@type': 'Person', name: 'Rafeeque Mavoor', url: SITE_ORIGIN },
+      performer: {
         '@type': 'Person',
-        name: 'Rafeeque Mavoor',
-        url: SITE_ORIGIN,
+        name: instructorName,
+        ...(instructorName === 'Rafeeque Mavoor' ? { url: SITE_ORIGIN } : {}),
+      },
+      instructor: {
+        '@type': 'Person',
+        name: instructorName,
+        ...(instructorName === 'Rafeeque Mavoor' ? { url: SITE_ORIGIN } : {}),
       },
       image: absImage(w.cover_image),
       url: pageUrl,
+      offers,
     },
     {
       '@context': 'https://schema.org',

@@ -54,12 +54,14 @@ function parseBlogPostsFromTs() {
 function parseSiteWorkshopsFromTs() {
   const text = readText('data/siteWorkshops.ts');
   const workshops = [];
-  const blockRe = /\{\s*\n\s*id:\s*'site-[^']+'[\s\S]*?\n\s*\}(?=\s*,|\s*\])/g;
+  const blockRe = /\{\s*\n\s*id:\s*'([^']+)'[\s\S]*?\n\s*\}(?=\s*,|\s*\])/g;
   for (const block of text.matchAll(blockRe)) {
     const chunk = block[0];
-    const id = chunk.match(/id:\s*'(site-[^']+)'/)?.[1];
+    const id = chunk.match(/id:\s*'([^']+)'/)?.[1];
+    if (!id || isUuidLike(id) || id.startsWith('demo-')) continue;
     const title = chunk.match(/title:\s*'([^']+)'/)?.[1];
     const date = chunk.match(/date:\s*'([^']+)'/)?.[1] || '';
+    const end_date = chunk.match(/end_date:\s*'([^']+)'/)?.[1] || '';
     const description =
       chunk.match(/description:\s*\n\s*'([\s\S]*?)',/m)?.[1]?.replace(/\s+/g, ' ').trim() ||
       chunk.match(/description:\s*'([^']*)'/)?.[1] ||
@@ -68,18 +70,33 @@ function parseSiteWorkshopsFromTs() {
     const status = chunk.match(/status:\s*'([^']+)'/)?.[1] || 'Past';
     const location = chunk.match(/location:\s*'([^']+)'/)?.[1] || '';
     const institute = chunk.match(/institute:\s*'([^']+)'/)?.[1] || '';
+    const host = chunk.match(/host:\s*'([^']+)'/)?.[1] || '';
+    const instructor = chunk.match(/instructor:\s*'([^']+)'/)?.[1] || '';
     const cover_image = chunk.match(/cover_image:\s*'([^']+)'/)?.[1] || '';
-    if (!id || !title) continue;
+    const price = chunk.match(/price:\s*'([^']+)'/)?.[1] || '';
+    const registration_link = chunk.match(/registration_link:\s*'([^']+)'/)?.[1] || '';
+    const priceOffersBlock = chunk.match(/price_offers:\s*\[([\s\S]*?)\]/)?.[1] || '';
+    const price_offers = [];
+    for (const m of priceOffersBlock.matchAll(/amount:\s*'([^']+)'[\s\S]*?currency:\s*'([^']+)'/g)) {
+      price_offers.push({ amount: m[1], currency: m[2] });
+    }
+    if (!title) continue;
     workshops.push({
       id,
       title,
       date,
+      end_date,
       description,
       mode,
       status,
       location,
       institute,
+      host,
+      instructor,
       cover_image,
+      price,
+      registration_link,
+      price_offers,
       path: `${WORKSHOPS_PREFIX}${id}`,
     });
   }
@@ -266,14 +283,27 @@ export async function loadAllPrerenderRoutes() {
   const staticRoutes = loadStaticRoutes();
   const { blogs, workshops, courses } = await loadDynamicSources();
 
-  const staticPaths = new Set(staticRoutes.map((r) => r.path));
   const dynamic = [
     ...blogs.map(blogToPrerenderRoute),
     ...workshops.map(workshopToPrerenderRoute),
     ...courses.map(courseToPrerenderRoute),
-  ].filter((r) => !staticPaths.has(r.path));
+  ];
+  const dynamicByPath = new Map(dynamic.map((r) => [r.path, r]));
+  const staticPaths = new Set(staticRoutes.map((r) => r.path));
 
-  return [...staticRoutes, ...dynamic];
+  const mergedStatic = staticRoutes.map((r) => {
+    const d = dynamicByPath.get(r.path);
+    if (!d) return r;
+    return {
+      ...r,
+      ogType: d.ogType || r.ogType,
+      jsonLd: d.jsonLd || r.jsonLd,
+      crawlParagraphs: d.crawlParagraphs || r.crawlParagraphs,
+    };
+  });
+
+  const dynamicOnly = dynamic.filter((r) => !staticPaths.has(r.path));
+  return [...mergedStatic, ...dynamicOnly];
 }
 
 /** Sitemap URL entries: { loc, lastmod, changefreq, priority } */

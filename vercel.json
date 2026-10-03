@@ -12,7 +12,9 @@
     { "source": "/copy-of-cover-arts-1", "destination": "/portfolio/journal-cover-art", "permanent": true },
     { "source": "/copy-of-cover-arts-1/", "destination": "/portfolio/journal-cover-art", "permanent": true },
     { "source": "/copy-of-cover-arts-2", "destination": "/portfolio/journal-cover-art", "permanent": true },
-    { "source": "/copy-of-cover-arts-2/", "destination": "/portfolio/journal-cover-art", "permanent": true }
+    { "source": "/copy-of-cover-arts-2/", "destination": "/portfolio/journal-cover-art", "permanent": true },
+    { "source": "/blender-workshop", "destination": "/scientific-illustration-workshops/blender-workshop", "permanent": true },
+    { "source": "/blender-workshop/", "destination": "/scientific-illustration-workshops/blender-workshop", "permanent": true }
   ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [

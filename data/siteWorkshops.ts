@@ -2,9 +2,38 @@ import type { Workshop } from '../types';
 
 /**
  * Featured workshops shown on /workshops (merged with Supabase rows).
- * IDs must not collide with database UUIDs — use `site-` prefix.
+ * IDs must not collide with database UUIDs — use slug ids (e.g. `site-…` or `blender-workshop`), never raw UUIDs.
  */
 export const SITE_WORKSHOPS: Workshop[] = [
+  {
+    id: 'blender-workshop',
+    strand: 'illustration',
+    title: 'Learn 3D illustration for science communication using Blender',
+    date: '2026-10-22T14:00:00.000Z',
+    end_date: '2026-10-24T15:30:00.000Z',
+    schedule_label: '7:30–9:00 pm IST',
+    location: 'Online',
+    institute: 'Scidart Academy',
+    host: 'Scidart Academy',
+    instructor: 'Rafeeque Mavoor',
+    mode: 'Online',
+    description:
+      'Live online Blender workshop for scientists and students who need journal figures, cover art, and TOC graphics. Oct 22–24, 2026.',
+    status: 'Upcoming',
+    price: '₹1999 India / $40 elsewhere (tax-inclusive; GST is not added on top)',
+    registration_link: 'https://blender.scidart.com',
+    contact_email: 'scidartacademy@gmail.com',
+    contact_phone: '+91 9447 267129',
+    price_offers: [
+      { amount: '1999', currency: 'INR' },
+      { amount: '40', currency: 'USD' },
+    ],
+    content: `
+      <p>Rafeeque Mavoor's live online workshop with <strong>Scidart Academy</strong> — three evenings (October 22–24, 2026), 7:30–9:00 pm IST — on 3D illustration for science communication using Blender.</p>
+      <p>For scientists and students who need journal figures, cover art, and TOC graphics. Keep the evenings practical and focused; see the full outline and enroll at <a href="https://blender.scidart.com">blender.scidart.com</a>.</p>
+      <p>Price: ₹1999 India / $40 elsewhere (tax-inclusive; GST is not added on top). Contact: <a href="mailto:scidartacademy@gmail.com">scidartacademy@gmail.com</a> · +91 9447 267129.</p>
+    `,
+  },
   {
     id: 'site-jncasr-sci-illust-2026',
     strand: 'illustration',

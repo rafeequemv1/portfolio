@@ -260,6 +260,82 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ path, navigate }) => {
         </h1>
       </header>
 
+      {(workshop.registration_link ||
+        workshop.price ||
+        workshop.schedule_label ||
+        workshop.end_date ||
+        workshop.host ||
+        workshop.instructor ||
+        workshop.contact_email ||
+        workshop.contact_phone) && (
+        <div className="mx-auto mb-10 max-w-[680px] px-5 sm:px-6">
+          <div className="rounded-xl border border-[#37352f]/10 bg-white/80 p-5 sm:p-6">
+            <dl className="grid gap-3 text-sm text-[#37352f]/80 sm:grid-cols-2">
+              {(workshop.date || workshop.end_date) && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Dates</dt>
+                  <dd className="mt-1 text-[#37352f]">
+                    {workshop.end_date
+                      ? `${formatWorkshopDate(workshop.date, true)} – ${formatWorkshopDate(workshop.end_date, true)}`
+                      : formatWorkshopDate(workshop.date, true)}
+                  </dd>
+                </div>
+              )}
+              {workshop.schedule_label && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Time</dt>
+                  <dd className="mt-1 text-[#37352f]">{workshop.schedule_label}</dd>
+                </div>
+              )}
+              {workshop.price && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Price</dt>
+                  <dd className="mt-1 text-[#37352f]">{workshop.price}</dd>
+                </div>
+              )}
+              {(workshop.host || workshop.institute) && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Host</dt>
+                  <dd className="mt-1 text-[#37352f]">{workshop.host || workshop.institute}</dd>
+                </div>
+              )}
+              {workshop.instructor && (
+                <div>
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Instructor</dt>
+                  <dd className="mt-1 text-[#37352f]">{workshop.instructor}</dd>
+                </div>
+              )}
+              {(workshop.contact_email || workshop.contact_phone) && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#37352f]/40">Contact</dt>
+                  <dd className="mt-1 text-[#37352f]">
+                    {workshop.contact_email ? (
+                      <a href={`mailto:${workshop.contact_email}`} className="underline decoration-[#37352f]/25 underline-offset-2 hover:decoration-[#37352f]/60">
+                        {workshop.contact_email}
+                      </a>
+                    ) : null}
+                    {workshop.contact_email && workshop.contact_phone ? <span className="text-[#37352f]/40"> · </span> : null}
+                    {workshop.contact_phone ? (
+                      <a href={`tel:${workshop.contact_phone.replace(/\s+/g, '')}`} className="underline decoration-[#37352f]/25 underline-offset-2 hover:decoration-[#37352f]/60">
+                        {workshop.contact_phone}
+                      </a>
+                    ) : null}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {workshop.registration_link ? (
+              <a
+                href={workshop.registration_link}
+                className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-md bg-[#37352f] px-8 py-3.5 text-sm font-semibold uppercase tracking-[0.18em] text-white shadow-md transition-colors hover:bg-black sm:w-auto"
+              >
+                Enroll
+              </a>
+            ) : null}
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto max-w-[680px] px-5 sm:px-6">
         <div className="max-w-none font-sans text-[1.125rem] leading-[1.75] text-[#37352f]/85 [&_a]:text-[#37352f] [&_a]:underline [&_strong]:font-semibold [&_strong]:text-[#37352f] [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6">
           {workshop.description?.trim() ? (

@@ -21,6 +21,13 @@
     "h2": "Workshop programs and outreach"
   },
   {
+    "path": "/scientific-illustration-workshops/blender-workshop",
+    "title": "Learn 3D illustration for science communication using Blender | Workshop",
+    "description": "Live online Blender workshop for scientists and students who need journal figures, cover art, and TOC graphics. Oct 22–24, 2026.",
+    "h1": "Learn 3D illustration for science communication using Blender",
+    "h2": "Scidart Academy live online workshop"
+  },
+  {
     "path": "/courses",
     "title": "Scientific Illustration Minicourses | Rafeeque Mavoor",
     "description": "Self-paced minicourses for scientists: graphical abstracts, journal figures, Blender 3D, and visual communication with structured chapters.",

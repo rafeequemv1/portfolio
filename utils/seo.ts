@@ -214,6 +214,28 @@ export function workshopDetailJsonLd(workshop: Workshop, canonicalPath: string):
   const pageUrl = `${SEO_SITE_ORIGIN}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
   const cover = workshop.cover_image?.trim();
   const image = cover ? absoluteImageUrl(cover) : DEFAULT_OG_IMAGE;
+  const offerUrl = workshop.registration_link?.trim() || pageUrl;
+  const availability =
+    workshop.status === 'Upcoming' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut';
+
+  const offers =
+    workshop.price_offers && workshop.price_offers.length > 0
+      ? workshop.price_offers.map((o) => ({
+          '@type': 'Offer',
+          price: o.amount,
+          priceCurrency: o.currency,
+          availability,
+          url: offerUrl,
+        }))
+      : {
+          '@type': 'Offer',
+          availability,
+          url: offerUrl,
+          ...(workshop.price ? { description: workshop.price } : {}),
+        };
+
+  const organizerName = workshop.host?.trim() || workshop.institute?.trim();
+  const instructorName = workshop.instructor?.trim() || 'Rafeeque Mavoor';
 
   const event: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -221,29 +243,43 @@ export function workshopDetailJsonLd(workshop: Workshop, canonicalPath: string):
     name: workshop.title,
     description: workshop.description,
     startDate: workshop.date,
-    endDate: workshop.date,
+    endDate: workshop.end_date || workshop.date,
     eventAttendanceMode: eventAttendance(workshop.mode),
-    location: {
-      '@type': 'Place',
-      name: workshop.location || workshop.institute || 'See workshop details',
-    },
-    organizer: {
-      '@type': 'Person',
-      name: 'Rafeeque Mavoor',
-      url: SEO_SITE_ORIGIN,
-      jobTitle: 'Scientific Illustrator and Educator',
-    },
+    location:
+      workshop.mode === 'Online'
+        ? {
+            '@type': 'VirtualLocation',
+            url: offerUrl,
+            name: workshop.location || 'Online',
+          }
+        : {
+            '@type': 'Place',
+            name: workshop.location || workshop.institute || 'See workshop details',
+          },
+    organizer: organizerName
+      ? {
+          '@type': 'Organization',
+          name: organizerName,
+        }
+      : {
+          '@type': 'Person',
+          name: 'Rafeeque Mavoor',
+          url: SEO_SITE_ORIGIN,
+          jobTitle: 'Scientific Illustrator and Educator',
+        },
     performer: {
       '@type': 'Person',
-      name: 'Rafeeque Mavoor',
+      name: instructorName,
+      ...(instructorName === 'Rafeeque Mavoor' ? { url: SEO_SITE_ORIGIN } : {}),
+    },
+    instructor: {
+      '@type': 'Person',
+      name: instructorName,
+      ...(instructorName === 'Rafeeque Mavoor' ? { url: SEO_SITE_ORIGIN } : {}),
     },
     image,
     url: pageUrl,
-    offers: {
-      '@type': 'Offer',
-      availability: workshop.status === 'Upcoming' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
-      url: pageUrl,
-    },
+    offers,
   };
 
   const crumbs: Record<string, unknown> = {

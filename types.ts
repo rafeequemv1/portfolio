@@ -32,14 +32,26 @@ export interface Workshop {
   id: string;
   title: string;
   date: string; // ISO string from DB
+  /** Optional end date ISO for multi-day workshops (JSON-LD + facts). */
+  end_date?: string;
+  /** Human schedule line, e.g. "7:30–9:00 pm IST". */
+  schedule_label?: string;
   location: string;
   institute: string;
+  /** Host / organizer display name (defaults to institute in UI). */
+  host?: string;
+  /** Instructor display name. */
+  instructor?: string;
+  contact_email?: string;
+  contact_phone?: string;
   mode: 'Online' | 'Offline' | 'Hybrid';
   description: string;
   content?: string; // For the detailed blog-style page
   status: 'Upcoming' | 'Past' | 'Sold Out';
   price?: string;
   registration_link?: string;
+  /** Structured offers for JSON-LD (supports dual-currency pricing). */
+  price_offers?: { amount: string; currency: string }[];
   cover_image?: string;
   gallery_images?: string[]; // Array of URLs
   /** Optional; when missing, `inferWorkshopStrand(title)` is used for filters. */
